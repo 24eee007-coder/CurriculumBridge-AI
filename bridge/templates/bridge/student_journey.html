@@ -1,0 +1,28 @@
+{% extends 'bridge/base.html' %}{% load bridge_labels learning_tags %}
+{% block content %}
+<section class="workspace-intro journey-intro">
+  <div><p class="eyebrow">{{ 'Learning plan'|tr:lang }}</p><h1>{{ 'Start here'|tr:lang }}</h1>
+  <p>{{ 'Ask your teacher'|tr:lang }} {% if not journeys %}· {{ 'No approved plan yet'|tr:lang }}{% endif %}</p></div>
+  {% include 'bridge/classroom_art.html' %}
+</section>
+{% for journey in journeys %}
+<section class="card">
+  <div class="section-head"><h2>{{ journey.transfer.learner.receiving.subject }}</h2>
+  <a class="button" href="{% url 'transfer-page' journey.transfer.pk %}">{{ 'Short check'|tr:lang }} / {{ 'Progress'|tr:lang }}</a></div>
+  {% if not journey.approved %}<p class="empty-state">{{ 'No approved plan yet'|tr:lang }} · {{ 'Ask your teacher'|tr:lang }}</p>{% endif %}
+  {% if journey.total %}<p>{{ 'What you know'|tr:lang }} · {{ journey.secure }} / {{ journey.total }}</p>
+  <progress value="{{ journey.secure }}" max="{{ journey.total }}" aria-label="{{ 'Progress'|tr:lang }}"></progress>{% endif %}
+  <ol class="journey-path">
+    {% for step in journey.steps %}
+    <li class="journey-step" data-state="{{ step.status }}"{% if step.is_next %} aria-current="step"{% endif %}>
+      <span class="step-number" aria-hidden="true">{% if step.status == 'secure' %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <div><p class="eyebrow">{% if step.status == 'secure' %}{{ 'What you know'|tr:lang }}{% elif step.status == 'practice' %}{{ 'What to practise'|tr:lang }}{% elif step.status == 'review' %}{{ 'Ask your teacher'|tr:lang }}{% else %}{{ 'Not checked yet'|tr:lang }}{% endif %}</p>
+      <h3>{% learning_title step.concept lang %}</h3>
+      {% if step.is_next %}<p>{{ 'Your next step'|tr:lang }}</p>{% endif %}
+      <details><summary>{{ 'Why this step?'|tr:lang }}</summary><p>{% learning_reason step.reason step.concept lang %}</p></details></div>
+    </li>
+    {% empty %}<li class="empty-state">{{ 'No approved plan yet'|tr:lang }}</li>{% endfor %}
+  </ol>
+</section>
+{% empty %}<p class="empty-state">{{ 'No approved plan yet'|tr:lang }} · {{ 'Ask your teacher'|tr:lang }}</p>{% endfor %}
+{% endblock %}
